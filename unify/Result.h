@@ -30,7 +30,7 @@
 namespace unify
 {
 	/// @brief A default success class for Result. It is meant only to support the duality of Result (which is able to be a Success result or Failure result).
-	class Success
+	class Success final
 	{
 	public:
 		constexpr Success() noexcept = default;
@@ -53,7 +53,7 @@ namespace unify
 
 		explicit Failure(std::string message) : m_message{ std::move(message) } {}
 
-		[[nodiscard]] const std::string& GetMessage() const noexcept { return m_message; }
+		[[nodiscard]] const std::string& Message() const noexcept { return m_message; }
 
 	private:
 		std::string m_message{};
@@ -65,18 +65,18 @@ namespace unify
 	/// @note
 	/// It is important to know that this result is about half (per GTest) as efficient as returning a simple POD (bool or int).
 	/// It should be avoided in high performance code where special return values, or mechanisms as mention above.
-	template<typename T_SuccessType = unify::Success, typename T_Failure = unify::Failure>
+	template<typename T_SuccessType = unify::Success, typename T_FailureType = unify::Failure>
 	class Result
 	{
 	public:
-		using ptr = std::shared_ptr<Result<T_SuccessType, T_Failure>>;
+		using ptr = std::shared_ptr<Result<T_SuccessType, T_FailureType>>;
 
 		constexpr Result(T_SuccessType&& value) noexcept(std::is_nothrow_move_constructible_v<T_SuccessType>)
 			: m_result{ std::in_place_index<0>, std::move(value) }
 		{
 		}
 
-		constexpr Result(T_Failure&& failure) noexcept(std::is_nothrow_move_constructible_v<T_Failure>)
+		constexpr Result(T_FailureType&& failure) noexcept(std::is_nothrow_move_constructible_v<T_FailureType>)
 			: m_result{ std::in_place_index<1>, std::move(failure) }
 		{
 		}
@@ -86,7 +86,7 @@ namespace unify
 		{
 		}
 
-		constexpr Result(const T_Failure& failure)
+		constexpr Result(const T_FailureType& failure)
 			: m_result{ std::in_place_index<1>, failure }
 		{
 		}
@@ -98,7 +98,7 @@ namespace unify
 		}
 
 		template <typename... Args>
-		constexpr explicit Result(std::in_place_type_t<T_Failure>, Args&&... args)
+		constexpr explicit Result(std::in_place_type_t<T_FailureType>, Args&&... args)
 			: m_result{ std::in_place_index<1>, std::forward<Args>(args)... }
 		{
 		}
@@ -108,30 +108,24 @@ namespace unify
 		{
 		}
 
-		[[nodiscard]] constexpr bool Success() const noexcept
+		[[nodiscard]] constexpr bool IsSuccess() const noexcept
 		{
 			return m_result.index() == 0;
 		}
 
-		[[nodiscard]] constexpr bool Failure() const noexcept
+		[[nodiscard]] constexpr bool IsFailure() const noexcept
 		{
 			return m_result.index() == 1;
 		}
 
 		[[nodiscard]] constexpr explicit operator bool() const noexcept
 		{
-			return Success();
+			return IsSuccess();
 		}
 
 		[[nodiscard]] constexpr bool operator!() const noexcept
 		{
-			return Failure();
-		}
-
-		[[nodiscard]] const std::string& Message() const noexcept
-		{
-			assert(Failure() && "Attempted to access error message on a successful Result!");
-        	return std::get<1>(m_result).GetMessage();		
+			return IsFailure();
 		}
 
 		[[nodiscard]] constexpr const T_SuccessType& Value() const& noexcept
@@ -144,21 +138,33 @@ namespace unify
 			return std::get<0>(m_result);
 		}
 
-		[[nodiscard]] constexpr T_SuccessType&& Value() && noexcept
+		[[nodiscard]] constexpr T_FailureType& Failure() & noexcept
 		{
-			return std::get<0>(std::move(m_result));
+			return std::get<1>(m_result);
 		}
+
+		[[nodiscard]] constexpr T_FailureType&& Failure() && noexcept
+		{
+			return std::get<1>(std::move(m_result));
+		}
+
+		[[nodiscard]] constexpr const T_FailureType& Failure() const& noexcept
+		{
+			return std::get<1>(m_result);
+		}
+
+		[[nodiscard]] constexpr bool operator==(bool value) const noexcept
+		{
+			return IsSuccess() == value;
+		}		
 
 		[[nodiscard]] constexpr const T_SuccessType& operator*() const& noexcept  { return Value(); }
 		[[nodiscard]] constexpr T_SuccessType& operator*() & noexcept        { return Value(); }
-		[[nodiscard]] constexpr T_SuccessType&& operator*() && noexcept      { return std::move(*this).Value(); }
 
 		[[nodiscard]] constexpr const T_SuccessType* operator->() const noexcept { return &Value(); }
 		[[nodiscard]] constexpr T_SuccessType* operator->() noexcept       { return &Value(); }
 
-		[[nodiscard]] constexpr const T_SuccessType& operator()() const& noexcept { return Value(); }
-		[[nodiscard]] constexpr T_SuccessType&& operator()() && noexcept     { return std::move(*this).Value(); }
-
+		
 		template <typename U>
 		[[nodiscard]] constexpr T_SuccessType Or(U&& fallback) const&
 		{
@@ -180,6 +186,6 @@ namespace unify
 		}
 
 	private:
-		std::variant<T_SuccessType, T_Failure> m_result;
+		std::variant<T_SuccessType, T_FailureType> m_result;
 	};	
 }

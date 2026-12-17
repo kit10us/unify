@@ -181,7 +181,7 @@ bool Size< T >::operator != ( const Size< T >& size ) const
 template< typename T >
 std::string Size< T >::ToString() const
 {
-	return unify::ToString( width ) + ", " + unify::ToString( height );
+	return ToString( width ) + ", " + ToString( height );
 }
 
 template< typename T >
