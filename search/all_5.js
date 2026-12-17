@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['b_0',['b',['../classunify_1_1Plane.html#a2ac4ce62813498c6a3623f91a9993221',1,'unify::Plane::b'],['../structunify_1_1Color_1_1_0fstruct_0e_8____unnamed0_____8____unnamed0____.html#a61f66ed038e577c8714c7d4d754ee3a2',1,'unify::Color::[union].__unnamed0__::[struct].__unnamed0__.__unnamed0__::b'],['../structunify_1_1ColorUnit_1_1_0fstruct_0e_8____unnamed0_____8____unnamed0____.html#aac6656816ffd797a0a6633a435379a79',1,'unify::ColorUnit::[union].__unnamed0__::[struct].__unnamed0__.__unnamed0__::b']]],
+  ['b_0',['b',['../classunify_1_1Plane.html#a2ac4ce62813498c6a3623f91a9993221',1,'unify::Plane::b'],['../structunify_1_1ColorUnit_1_1_0fstruct_0e_8____unnamed0_____8____unnamed0____.html#aac6656816ffd797a0a6633a435379a79',1,'unify::ColorUnit::[union].__unnamed0__::[struct].__unnamed0__.__unnamed0__::b'],['../structunify_1_1Color_1_1_0fstruct_0e_8____unnamed0_____8____unnamed0____.html#a61f66ed038e577c8714c7d4d754ee3a2',1,'unify::Color::[union].__unnamed0__::[struct].__unnamed0__.__unnamed0__::b']]],
   ['backward_1',['Backward',['../namespaceunify.html#a6510a888bcad61b7955a60679dbc9fd3ab3263eb38f8903efc271cc7a760da510',1,'unify']]],
   ['bad_5fany_5fcast_2',['bad_any_cast',['../classunify_1_1bad__any__cast.html',1,'unify']]],
   ['badcast_3',['BadCast',['../classunify_1_1BadCast.html',1,'unify::BadCast'],['../classunify_1_1BadCast.html#abebafc6722662cc29e99f4f04a8af720',1,'unify::BadCast::BadCast()']]],
